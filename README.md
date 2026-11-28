@@ -8,7 +8,8 @@ An app assistant character: a soft, springy blob that blinks, winks, and follows
 
 | | |
 |---|---|
-| <img width="660" height="635" alt="image" src="https://github.com/user-attachments/assets/6f7d07de-5287-4da3-9df2-51ccfcc8c20d" /> | ![Screenshot 2](screenshots/2.png) |
+| <img width="660" height="635" alt="image" src="https://github.com/user-attachments/assets/6f7d07de-5287-4da3-9df2-51ccfcc8c20d" /> | <img width="367" height="756" alt="image" src="https://github.com/user-attachments/assets/5fbebcf7-ecb7-40a4-a072-487c994bf718" />
+(screenshots/2.png) |
 | ![Screenshot 3](screenshots/3.png) | ![Screenshot 4](screenshots/4.png) |
 
 ## Features
