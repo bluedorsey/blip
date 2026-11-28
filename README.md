@@ -1,0 +1,37 @@
+# Blip
+
+An app assistant character: a soft, springy blob that blinks, winks, and follows your pointer.
+
+## Screenshots
+
+<!-- Add your images to screenshots/ as 1.png, 2.png, 3.png and 4.png -->
+
+| | |
+|---|---|
+| ![Screenshot 1](screenshots/1.png) | ![Screenshot 2](screenshots/2.png) |
+| ![Screenshot 3](screenshots/3.png) | ![Screenshot 4](screenshots/4.png) |
+
+## Features
+
+- Nine moods: happy, cheeky, thinking, listening, talking, sleeping, celebrating, confused, sad
+- Eyes and face track the pointer
+- In-app examples: onboarding, chat, empty state, loading, error, and a sneak-in reminder
+
+## Run locally
+
+The pages load each other over HTTP, so serve the folder instead of opening the file directly:
+
+```bash
+python -m http.server 8000
+```
+
+Then open <http://localhost:8000/Blip%20Assistant.dc.html>. An internet connection is needed, as React and the Archivo font load from a CDN.
+
+## Files
+
+| Path | Contents |
+|---|---|
+| `Blip Assistant.dc.html` | Character sheet and app screens |
+| `Blob.dc.html` | The Blip component (`mood`, `size`, `track`) |
+| `support.js` | Runtime for `.dc.html` files (generated, do not edit) |
+| `_ds/` | Modernist design system styles |

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="stylesheet" href="_ds/modernist-f4041498-c6ea-47ae-939d-b1217b3c3c6a/styles.css"><script src="_ds/modernist-f4041498-c6ea-47ae-939d-b1217b3c3c6a/_ds_bundle.js"></script><style>
+@keyframes dcFloat{0%,100%{transform:translateY(0) scale(1.02,.98);animation-timing-function:cubic-bezier(.3,0,.2,1)}50%{transform:translateY(-5%) scale(.98,1.02);animation-timing-function:cubic-bezier(.6,0,.8,.6)}}
+@keyframes dcBreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+@keyframes dcHop{0%{transform:translateY(0) scale(1.1,.88);animation-timing-function:cubic-bezier(.15,.8,.3,1)}36%{transform:translateY(-17%) scale(.94,1.08);animation-timing-function:cubic-bezier(.6,0,.9,.4)}60%{transform:translateY(0) scale(1.14,.85);animation-timing-function:cubic-bezier(.2,.9,.3,1)}74%{transform:translateY(0) scale(.96,1.05)}86%{transform:translateY(0) scale(1.02,.98)}100%{transform:translateY(0) scale(1.1,.88)}}
+@keyframes dcWobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes dcSink{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(1%) scale(1.02,.96)}}
+@keyframes dcTilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(5deg) translateY(-2%)}}
+@keyframes dcLean{0%,100%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(3deg) scale(1.03)}}
+@keyframes dcBlink{0%,93%,98%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.06)}}
+@keyframes dcTalk{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+@keyframes dcZ{0%{opacity:0;transform:translate(0,6px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(8px,-18px) scale(1.1)}}
+@keyframes dcDots{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(-35%);opacity:1}}
+@keyframes dcEq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes dcConf{0%{opacity:0;transform:translateY(-10px) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translateY(26px) rotate(200deg)}}
+@keyframes dcWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-22deg)}}
+@keyframes dcTear{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(60%)}}
+@keyframes dcShadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.88);opacity:.65}}
+@keyframes dcMouth{0%,100%{transform:scale(1)}50%{transform:scale(.7)}}
+</style></helmet>
+<div ref="{{ root }}" onPointerDown="{{ onDown }}" style="{{ wrap }}">
+  <div style="{{ shadow }}"></div>
+  <div ref="{{ jelly }}" style="position:absolute;inset:0;transform-origin:50% 92%">
+  <div style="{{ group }}">
+    <div style="{{ lNub }}"></div>
+    <div style="{{ rNub }}"></div>
+    <div style="{{ body }}"></div>
+    <div style="{{ hi }}"></div>
+    <div ref="{{ faceEl }}" style="{{ face }}">
+      <div style="{{ cheekL }}"></div>
+      <div style="{{ cheekR }}"></div>
+      <div style="{{ browL }}"></div>
+      <div style="{{ browR }}"></div>
+      <div ref="{{ eL }}" style="{{ eyeL }}"><sc-if value="{{ eyeLF }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:14%;left:46%;width:36%;height:30%;border-radius:50%;background:#fff"></div><div style="position:absolute;bottom:14%;left:16%;width:18%;height:15%;border-radius:50%;background:rgba(255,255,255,.7)"></div></sc-if></div>
+      <div ref="{{ eR }}" style="{{ eyeR }}"><sc-if value="{{ eyeRF }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:14%;left:46%;width:36%;height:30%;border-radius:50%;background:#fff"></div><div style="position:absolute;bottom:14%;left:16%;width:18%;height:15%;border-radius:50%;background:rgba(255,255,255,.7)"></div></sc-if></div>
+      <div style="{{ mouth }}"><div style="{{ tongue }}"></div></div>
+    </div>
+    <sc-for list="{{ extras }}" as="x" hint-placeholder-count="0"><div style="{{ x.style }}">{{ x.t }}</div></sc-for>
+  </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:220,&quot;height&quot;:240},&quot;mood&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;happy&quot;,&quot;options&quot;:[&quot;happy&quot;,&quot;cheeky&quot;,&quot;thinking&quot;,&quot;listening&quot;,&quot;talking&quot;,&quot;sleeping&quot;,&quot;celebrating&quot;,&quot;confused&quot;,&quot;sad&quot;],&quot;tsType&quot;:&quot;string&quot;},&quot;size&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:160,&quot;min&quot;:24,&quot;max&quot;:400,&quot;tsType&quot;:&quot;number&quot;},&quot;track&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  root = React.createRef(); jelly = React.createRef(); faceEl = React.createRef(); eL = React.createRef(); eR = React.createRef();
+  // Damped springs; the rAF loop only runs while something is moving, then stops.
+  S = { fx: { x: 0, v: 0, t: 0 }, fy: { x: 0, v: 0, t: 0 }, sq: { x: 0, v: 0, t: 0 }, rot: { x: 0, v: 0, t: 0 } };
+  kick = () => { if (this.raf || this.reduce) return; this.last = 0; this.raf = requestAnimationFrame(this.tick); };
+  tick = (t) => {
+    const dt = this.last ? Math.min(.032, (t - this.last) / 1000) : .016; this.last = t;
+    let busy = false;
+    const step = (s, k, c) => {
+      for (let i = 0; i < 2; i++) { const a = -k * (s.x - s.t) - c * s.v; s.v += a * dt / 2; s.x += s.v * dt / 2; }
+      if (Math.abs(s.v) > .002 || Math.abs(s.x - s.t) > .002) busy = true; else { s.x = s.t; s.v = 0; }
+    };
+    const S = this.S;
+    step(S.fx, 200, 20); step(S.fy, 200, 20); step(S.sq, 340, 9); step(S.rot, 260, 11);
+    this.apply();
+    this.raf = busy ? requestAnimationFrame(this.tick) : 0;
+  };
+  apply() {
+    const u = (+(this.props.size || 160)) / 100, S = this.S, look = this.props.mood === 'thinking';
+    const f = this.faceEl.current, j = this.jelly.current;
+    if (f) f.style.translate = `${S.fx.x * 2.6 * u}px ${S.fy.x * 1.6 * u}px`;
+    [this.eL.current, this.eR.current].forEach(e => { if (e) e.style.translate = look ? `${3 * u}px ${-4 * u}px` : `${S.fx.x * 2.2 * u}px ${S.fy.x * 2 * u}px`; });
+    if (j) j.style.transform = `scale(${1 + S.sq.x}, ${1 - S.sq.x}) rotate(${S.rot.x}deg)`;
+  }
+  componentDidMount() {
+    this.reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.apply();
+    if (!this.props.track) return;
+    this.mv = (e) => {
+      const el = this.root.current; if (!el) return;
+      const r = el.getBoundingClientRect();
+      const ax = e.clientX - (r.left + r.width / 2), ay = e.clientY - (r.top + r.height * 0.45);
+      const d = Math.hypot(ax, ay) || 1, k = Math.min(1, d / 160);
+      this.S.fx.t = ax / d * k; this.S.fy.t = ay / d * k; this.kick();
+    };
+    window.addEventListener('pointermove', this.mv, { passive: true });
+  }
+  componentDidUpdate(prev) {
+    if (prev.mood !== this.props.mood) { this.S.sq.v += 2.4; this.kick(); this.apply(); }
+  }
+  componentWillUnmount() { if (this.mv) window.removeEventListener('pointermove', this.mv); if (this.raf) cancelAnimationFrame(this.raf); }
+  onDown = (e) => {
+    const el = this.root.current; if (!el) return;
+    const r = el.getBoundingClientRect(), side = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+    this.S.sq.v += 3.8; this.S.rot.v -= side * 120; this.kick();
+  };
+  renderVals() {
+    const p = this.props, s = +(p.size || 160), u = s / 100, mood = p.mood || 'happy';
+    const INK = '#201e1d', bw = Math.max(1.5, 3 * u), px = (n) => (n * u) + 'px';
+    const C = {
+      happy: { l: 'open', r: 'open', m: 'smile', a: 'dcFloat 2.6s', ch: .6 },
+      cheeky: { l: 'open', r: 'arc', m: 'tongue', a: 'dcFloat 2s', ch: .7 },
+      thinking: { l: 'look', r: 'look', m: 'flat', a: 'dcTilt 3.2s', ch: .35, br: [[-10, -2], [0, -7]] },
+      listening: { l: 'wide', r: 'wide', m: 'o', a: 'dcLean 2.4s', ch: .5, br: [[0, -5], [0, -5]] },
+      talking: { l: 'open', r: 'open', m: 'talk', a: 'dcFloat .9s', ch: .6 },
+      sleeping: { l: 'closed', r: 'closed', m: 'sleep', a: 'dcBreathe 4s', ch: .5 },
+      celebrating: { l: 'arc', r: 'arc', m: 'open', a: 'dcHop .72s', ch: .8 },
+      confused: { l: 'small', r: 'big', m: 'wavy', a: 'dcWobble 2.2s', ch: .3, br: [[8, 2], [-8, -6]] },
+      sad: { l: 'open', r: 'open', m: 'frown', a: 'dcSink 3.8s', ch: .2, br: [[-16, 0], [16, 0]] }
+    };
+    const c = C[mood] || C.happy, dur = c.a.split(' ')[1];
+    const abs = { position: 'absolute' };
+    const eye = (k, cx) => {
+      if (k === 'arc') return { f: false, st: { ...abs, boxSizing: 'border-box', width: px(13), height: px(9), left: px(cx - 6.5), top: px(44), borderTop: bw + 'px solid ' + INK, borderRadius: '50% 50% 0 0' } };
+      if (k === 'closed') return { f: false, st: { ...abs, boxSizing: 'border-box', width: px(13), height: px(7), left: px(cx - 6.5), top: px(47), borderBottom: bw + 'px solid ' + INK, borderRadius: '0 0 50% 50%' } };
+      let w = 12, h = 17;
+      if (k === 'wide') { w = 14; h = 21; } if (k === 'small') { w = 10; h = 13; } if (k === 'big') { w = 15; h = 21; }
+      return { f: true, st: { ...abs, width: px(w), height: px(h), left: px(cx - w / 2), top: px(48 - h / 2), borderRadius: '50%', background: INK, animation: 'dcBlink 4.2s infinite' } };
+    };
+    const L = eye(c.l, 36), R = eye(c.r, 64);
+    const brow = (i, cx) => { const b = c.br && c.br[i]; return { ...abs, width: px(11), height: px(2.8), left: px(cx - 5.5), top: px(31 + (b ? b[1] : 0)), borderRadius: px(2), background: INK, rotate: (b ? b[0] : 0) + 'deg', opacity: b ? 1 : 0, transition: 'opacity .12s, top .18s cubic-bezier(.3,1.6,.6,1), rotate .18s cubic-bezier(.3,1.6,.6,1)' }; };
+    const cheek = (cx) => ({ ...abs, left: px(cx - 7.5), top: px(55), width: px(15), height: px(8), borderRadius: '50%', background: '#ffc4b8', filter: `blur(${1.2 * u}px)`, opacity: c.ch, transition: 'opacity .2s' });
+    const mb = { ...abs, boxSizing: 'border-box' };
+    const M = {
+      smile: { ...mb, width: px(22), height: px(10), left: px(39), top: px(57), borderBottom: bw + 'px solid ' + INK, borderRadius: '0 0 100px 100px' },
+      tongue: { ...mb, width: px(22), height: px(10), left: px(39), top: px(57), borderBottom: bw + 'px solid ' + INK, borderRadius: '0 0 100px 100px' },
+      talk: { ...mb, width: px(14), height: px(14), left: px(43), top: px(58), background: INK, borderRadius: '50%', transformOrigin: '50% 0', animation: 'dcTalk .22s ease-in-out infinite alternate' },
+      open: { ...mb, width: px(20), height: px(14), left: px(40), top: px(57), background: INK, borderRadius: '6% 6% 100px 100px / 6% 6% 100% 100%', overflow: 'hidden' },
+      flat: { ...mb, width: px(9), height: 0, left: px(53), top: px(63), borderBottom: bw + 'px solid ' + INK, borderRadius: px(2) },
+      wavy: { ...mb, width: px(14), height: px(5), left: px(37), top: px(62), borderTop: bw + 'px solid ' + INK, borderRadius: '50% 50% 0 0', rotate: '-8deg' },
+      frown: { ...mb, width: px(16), height: px(8), left: px(42), top: px(63), borderTop: bw + 'px solid ' + INK, borderRadius: '100px 100px 0 0' },
+      o: { ...mb, width: px(7), height: px(9), left: px(46.5), top: px(60), background: INK, borderRadius: '50%' },
+      sleep: { ...mb, width: px(6), height: px(6), left: px(47), top: px(61), background: INK, borderRadius: '50%', animation: 'dcMouth 4s ease-in-out infinite' }
+    };
+    const tongue = c.m === 'tongue'
+      ? { ...abs, left: px(11), top: px(6), width: px(8), height: px(11), background: '#ff9783', borderRadius: '0 0 50% 50%' }
+      : c.m === 'open' ? { ...abs, left: '18%', bottom: '-25%', width: '64%', height: '70%', background: '#ff9783', borderRadius: '50%' } : { display: 'none' };
+    const nubBase = { ...abs, width: px(15), height: px(21), borderRadius: '50%', background: 'radial-gradient(circle at 35% 25%, #ff7a62, #ec3013 60%, #a81a05)' };
+    const cel = mood === 'celebrating', sad = mood === 'sad';
+    const nub = (left, rot, up) => ({ ...nubBase, left: px(left), top: px(cel ? 28 : sad ? 62 : 56), rotate: rot + 'deg', transformOrigin: '50% 90%', transition: 'top .22s cubic-bezier(.3,1.7,.6,1), rotate .22s cubic-bezier(.3,1.7,.6,1)', animation: cel ? `dcWave .36s ${up}s ease-in-out infinite` : 'none' });
+    const ex = [];
+    const T = (t, x, y, fs, d, anim) => ex.push({ t, style: { ...abs, left: px(x), top: px(y), fontFamily: 'Archivo, system-ui, sans-serif', fontWeight: 800, fontSize: px(fs), lineHeight: 1, color: INK, animation: anim || `dcZ 4s ${d}s infinite`, opacity: 0, zIndex: 4 } });
+    const Q = (x, y, w, h, bg, anim, r) => ex.push({ t: '', style: { ...abs, left: px(x), top: px(y), width: px(w), height: px(h), background: bg, animation: anim, borderRadius: r || 0, zIndex: 4 } });
+    if (mood === 'sleeping') { T('Z', 76, 6, 11, 0); T('Z', 84, -6, 15, 1.3); T('Z', 92, -18, 19, 2.6); }
+    if (mood === 'confused') ex.push({ t: '?', style: { ...abs, left: px(80), top: px(-2), fontFamily: 'Archivo, system-ui, sans-serif', fontWeight: 800, fontSize: px(26), lineHeight: 1, color: INK, animation: 'dcWobble 1.6s ease-in-out infinite', zIndex: 4 } });
+    if (mood === 'thinking') [[80, 18, 3], [88, 9, 4.5], [98, -2, 6]].forEach((d, i) => Q(d[0], d[1], d[2], d[2], INK, `dcDots 1s ${i * .16}s ease-in-out infinite`));
+    if (mood === 'listening') [[97, 14, 0], [103, 20, .3], [109, 12, .15], [-3, 14, .2], [-9, 20, 0], [-15, 12, .35]].forEach((d) => Q(d[0], 24 - d[1] / 2 + 6, 3, d[1], INK, `dcEq .7s ${d[2]}s ease-in-out infinite`));
+    if (cel) [[-4, 10, '#ec3013'], [10, -6, INK], [32, -12, '#ff9783'], [60, -12, '#ec3013'], [84, -4, INK], [100, 12, '#ff9783'], [-8, 40, INK], [104, 40, '#ec3013']].forEach((d, i) => Q(d[0], d[1], 5, 5, d[2], `dcConf 1.3s ${i * .16}s cubic-bezier(.4,0,.9,.6) infinite`));
+    if (sad) Q(27, 56, 5, 8, '#fff', 'dcTear 2.4s cubic-bezier(.5,0,.9,.5) infinite', '50% 50% 50% 50% / 65% 65% 35% 35%');
+    return {
+      root: this.root, jelly: this.jelly, faceEl: this.faceEl, eL: this.eL, eR: this.eR, onDown: this.onDown,
+      wrap: { position: 'relative', width: s + 'px', height: px(104), flex: 'none', touchAction: 'manipulation' },
+      shadow: { ...abs, left: px(18), top: px(95), width: px(64), height: px(7), borderRadius: '50%', background: 'rgba(32,30,29,.22)', filter: `blur(${2 * u}px)`, animation: `dcShadow ${dur} ease-in-out infinite` },
+      group: { ...abs, inset: 0, transformOrigin: '50% 95%', animation: c.a + ' ease-in-out infinite' },
+      lNub: nub(-1, cel ? -25 : sad ? 10 : 22, 0), rNub: nub(86, cel ? 25 : sad ? -10 : -22, .18),
+      body: { ...abs, left: px(4), top: px(8), width: px(92), height: px(84), borderRadius: '48% 52% 45% 46% / 58% 58% 42% 42%', zIndex: 1, background: 'radial-gradient(circle at 30% 24%, #ff9783 0%, #ff563c 34%, #ec3013 60%, #b21b05 100%)', boxShadow: `inset ${-6 * u}px ${-10 * u}px ${18 * u}px rgba(110,18,4,.55), inset ${4 * u}px ${6 * u}px ${12 * u}px rgba(255,205,190,.5)` },
+      hi: { ...abs, left: px(18), top: px(15), width: px(26), height: px(13), borderRadius: '50%', zIndex: 2, background: 'radial-gradient(ellipse, rgba(255,255,255,.85), rgba(255,255,255,0) 70%)', rotate: '-30deg', filter: `blur(${.6 * u}px)` },
+      face: { ...abs, inset: 0, zIndex: 3 },
+      cheekL: cheek(22), cheekR: cheek(78), browL: brow(0, 36), browR: brow(1, 64),
+      eyeL: L.st, eyeR: R.st, eyeLF: L.f, eyeRF: R.f, mouth: M[c.m], tongue, extras: ex
+    };
+  }
+}
+</script>
+</body>
+</html>
